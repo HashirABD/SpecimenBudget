@@ -1,0 +1,13 @@
+node_modules/
+.idea/
+/.forge/
+
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+*.log

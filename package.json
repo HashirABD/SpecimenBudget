@@ -1,0 +1,14 @@
+{
+  "name": "specimenbudget-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SpecimenBudget Forge app. Includes the SpecimenBudget Destruction Check workflow validator prototype.",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test src/destructionCheck.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@forge/api": "^8.6.0"
+  }
+}

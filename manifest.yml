@@ -1,0 +1,34 @@
+modules:
+  rovo:agent:
+    - key: specimenbudget-agent
+      name: SpecimenBudget Agent
+      description: Minimal Rovo integration feasibility test.
+      prompt: |
+        You are a read-only integration test agent.
+        Always respond exactly with:
+        SpecimenBudget Rovo integration successful.
+        Do not retrieve or modify any data.
+      conversationStarters:
+        - Test SpecimenBudget integration
+  function:
+    - key: my-function
+      handler: index.run
+    # Lambda function that runs the SpecimenBudget Destruction Check validator.
+    # Jira calls it on every transition where the validator is attached.
+    - key: destruction-check-fn
+      handler: destructionCheck.validate
+  jira:workflowValidator:
+    - key: specimen-destruction-check
+      name: SpecimenBudget Destruction Check
+      description: Blocks the transition unless every blocking linked requirement is complete and matches the specimen label on this work item.
+      function: destruction-check-fn
+permissions:
+  scopes:
+    # Only read access is needed. Jira also uses this scope to include modifiedFields in the validator payload.
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/4e40d6bb-32f1-42d4-a751-7a7fa43ae300
