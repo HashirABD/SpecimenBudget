@@ -225,13 +225,15 @@ function createTestStep(stepId, capabilityId, order, isDestructive, prerequisite
  * test programme for a specimen. Groups are assigned to specimens via
  * TestRequirements.
  *
- * The `requiredRevision` field declares the minimum specimen revision that must
- * be used when executing this group. The allocation engine will only assign
- * specimens whose revision >= requiredRevision.
+ * The `requiredRevision` field declares the exact specimen revision that must be
+ * used when executing this group. The allocation engine requires an EXACT match:
+ * it will only assign specimens whose revision === requiredRevision. A different
+ * revision is a different physical configuration, so a higher revision is not an
+ * acceptable substitute for a lower one.
  *
  * @param {string}   groupId         - Unique identifier (e.g. 'GROUP-A').
  * @param {string}   name            - Human-readable name.
- * @param {number}   requiredRevision - Minimum specimen revision integer >= 1.
+ * @param {number}   requiredRevision - Exact specimen revision required, integer >= 1.
  * @param {Object[]} steps           - Ordered array of TestStep objects (non-empty).
  * @returns {{ groupId, name, requiredRevision, steps }}
  */
