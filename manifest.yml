@@ -26,9 +26,27 @@ permissions:
   scopes:
     # Only read access is needed. Jira also uses this scope to include modifiedFields in the validator payload.
     - read:jira-work
+    # Forge-hosted Custom Entity Store for per-project SpecimenBudget state.
+    - storage:app
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/4e40d6bb-32f1-42d4-a751-7a7fa43ae300
+  storage:
+    entities:
+      # One record per Jira project (see src/storage/projectRepository.js).
+      # Deployed entities and attributes cannot be deleted later, only added to.
+      - name: specimenbudget-state
+        attributes:
+          schemaVersion:
+            type: integer
+          version:
+            type: integer
+          projectId:
+            type: string
+          dataset:
+            type: any
+          allocationPlan:
+            type: any
