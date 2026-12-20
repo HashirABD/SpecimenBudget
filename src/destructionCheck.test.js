@@ -77,3 +77,39 @@ test('fails closed when no blocking requirements are linked', () => {
     assert.equal(decision.allowed, false);
     assert.match(decision.errorMessage, /evidence is missing/);
 });
+
+
+// Regression: ambiguous specimen identity
+for (const [scenario, labels] of [
+    ['matching label first', ['specimen-SP-001', 'specimen-SP-004']],
+    ['matching label last', ['specimen-SP-004', 'specimen-SP-001']]
+]) {
+    test('rejects ambiguous work item: ' + scenario, () => {
+        const label = findSpecimenLabel(labels);
+        const result = evaluateRequirements(label, [
+            requirement('REQ-1', ['specimen-SP-001'])
+        ]);
+
+        assert.equal(result.allowed, false);
+        assert.equal(label, null);
+    });
+
+    test('rejects ambiguous requirement: ' + scenario, () => {
+        const result = evaluateRequirements('specimen-SP-001', [
+            requirement('REQ-1', labels)
+        ]);
+
+        assert.equal(result.allowed, false);
+    });
+}
+
+test('rejects empty specimen identity', () => {
+    assert.equal(findSpecimenLabel(['specimen-']), null);
+});
+
+test('allows unrelated labels alongside one valid specimen label', () => {
+    assert.equal(
+        findSpecimenLabel(['urgent', 'specimen-SP-001', 'audit']),
+        'specimen-SP-001'
+    );
+});

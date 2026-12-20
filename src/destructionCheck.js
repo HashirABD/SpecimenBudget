@@ -25,16 +25,29 @@ const SPECIMEN_LABEL_PREFIX = 'specimen-';
 // Jira status category key for a finished status. A requirement is complete when its status is in this category.
 const DONE_STATUS_CATEGORY_KEY = 'done';
 
-// Returns the first label that starts with the specimen prefix, or null if there is none.
-// Labels are plain strings from the Jira issue `labels` field.
+// Accept exactly one specimen label with a non-empty ID.
+// Reject ambiguous identities regardless of label ordering.
 function findSpecimenLabel(labels) {
     if (!Array.isArray(labels)) {
         return null;
     }
-    const match = labels.find(
-        (label) => typeof label === 'string' && label.startsWith(SPECIMEN_LABEL_PREFIX)
+
+    const matches = labels.filter(
+        label => typeof label === 'string' &&
+            label.startsWith(SPECIMEN_LABEL_PREFIX)
     );
-    return match || null;
+
+    if (matches.length !== 1) {
+        return null;
+    }
+
+    const id = matches[0].slice(SPECIMEN_LABEL_PREFIX.length);
+
+    if (!id.trim() || id !== id.trim()) {
+        return null;
+    }
+
+    return matches[0];
 }
 
 // Reads the `issuelinks` array and returns the keys of the issues that block this work item.
@@ -71,7 +84,7 @@ function evaluateRequirements(specimenLabel, requirements) {
     if (!specimenLabel) {
         return {
             allowed: false,
-            errorMessage: 'Transition blocked: this work item has no specimen label (prefix "' + SPECIMEN_LABEL_PREFIX + '").'
+            errorMessage: 'Transition blocked: exactly one specimen label with a non-empty ID is required.'
         };
     }
 
