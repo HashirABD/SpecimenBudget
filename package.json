@@ -5,7 +5,7 @@
   "description": "SpecimenBudget Forge app. Includes the SpecimenBudget Destruction Check workflow validator prototype.",
   "main": "src/index.js",
   "scripts": {
-    "test": "node --test src/destructionCheck.test.js src/domain/model.test.js src/domain/validation.test.js src/domain/assignmentEngine.test.js src/domain/allocationValidator.test.js src/storage/projectRepository.test.js src/services/specimenRegister.test.js"
+    "test": "node --test src/destructionCheck.test.js src/domain/model.test.js src/domain/validation.test.js src/domain/assignmentEngine.test.js src/domain/allocationValidator.test.js src/storage/projectRepository.test.js src/services/specimenRegister.test.js src/services/specimenRecovery.test.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
