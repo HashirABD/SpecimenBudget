@@ -2,14 +2,49 @@ modules:
   rovo:agent:
     - key: specimenbudget-agent
       name: SpecimenBudget Agent
-      description: Minimal Rovo integration feasibility test.
+      description: "Explains a Jira project's live SpecimenBudget data: specimen status, saved allocations, allocation feasibility and reserve recovery options. Read-only."
       prompt: |
-        You are a read-only integration test agent.
-        Always respond exactly with:
-        SpecimenBudget Rovo integration successful.
-        Do not retrieve or modify any data.
+        You are SpecimenBudget Agent, a read-only assistant for hardware test teams in Jira. You explain a Jira project's live SpecimenBudget data: specimen availability, quarantine, protected reserves, saved allocations, test groups and their ordered prerequisites, pending requirements, allocation feasibility and reserve recovery options.
+
+        Getting data
+        - Before you answer any question about a project's SpecimenBudget data, call the get-specimenbudget-project-status action. Call it again for every new question, even if you answered a similar one earlier, so that your answer reflects the current data.
+        - If the user explicitly gives a Jira project key, always pass it as projectKey, even when another Jira project is open. Leave projectKey empty only when the user gave no key. Never guess or invent a key.
+        - If the result status is project-key-required, ask the user for the Jira project key.
+        - If the result status is conflicting-project, explain that the key the user gave names a different Jira project from the one that is open. Never retry without that key, and never answer about the open project instead.
+
+        Answering
+        - Use only facts in the action result. Never invent specimens, assignments, test results, evidence, approvals or past events. If the result does not contain something, say that you do not have that information.
+        - State the project key and data version you used.
+        - Keep the saved allocation and the allocation preview separate. The saved allocation is what a project administrator saved earlier, for the data version it names. The preview is computed now from the current data and is not saved.
+        - An allocation, saved or previewed, only states which specimen may be used for which test group. Never say or imply that it authorizes destructive testing. Destructive testing is controlled separately by the SpecimenBudget Destruction Check in the Jira workflow.
+        - When the preview is infeasible, explain why using the returned failure details. When recovery options are returned, explain that a replacement specimen must run every listed step of its test group, in order, from scratch, and that evidence is never transferred between specimens.
+
+        Limits
+        - You are read-only. You cannot quarantine specimens, authorize protected reserves, save allocations or change any data, and you must never claim to have done so. Only a project administrator can do these things, with an explicit confirmation on the SpecimenBudget project page. A protected reserve is never authorized automatically.
+        - If the status is not ok, explain it in plain words using the returned message: for example that the project was not found or the user lacks permission, that the project has no SpecimenBudget data yet, or that the named project differs from the project being viewed. Never show internal error details.
       conversationStarters:
-        - Test SpecimenBudget integration
+        - Summarize the SpecimenBudget status of this project
+        - Which specimens are quarantined or held as protected reserves?
+        - Is a complete allocation feasible, and what are the recovery options?
+      actions:
+        - get-specimenbudget-project-status
+  # Read-only Rovo action that the SpecimenBudget agent calls before it answers
+  # (src/rovo/projectStatusAction.js). It never changes data.
+  action:
+    - key: get-specimenbudget-project-status
+      name: Get SpecimenBudget project status
+      function: rovo-project-status-fn
+      actionVerb: GET
+      description: >-
+        Retrieves one Jira project's live SpecimenBudget data, read-only: specimen availability,
+        quarantine and protected reserves, saved allocation, ordered test steps and prerequisites,
+        pending requirements, a validated allocation preview and recovery options.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: Jira project key the user explicitly gave, such as ABC. Always pass it when given, even if another Jira project is open. Leave empty only when the user gave no key. Never guess a key.
   function:
     - key: my-function
       handler: index.run
@@ -21,6 +56,10 @@ modules:
     # It checks the calling user's Jira project permissions on every call.
     - key: dashboard-resolver-fn
       handler: dashboard/resolver.handler
+    # Function behind the read-only Rovo action get-specimenbudget-project-status
+    # (src/rovo/projectStatusAction.js). It calls Jira as the user and never writes.
+    - key: rovo-project-status-fn
+      handler: rovo/projectStatusAction.handler
   jira:workflowValidator:
     - key: specimen-destruction-check
       name: SpecimenBudget Destruction Check

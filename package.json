@@ -6,7 +6,7 @@
   "main": "src/index.js",
   "scripts": {
     "build": "node scripts/build-dashboard.js",
-    "test": "node --test src/destructionCheck.test.js src/domain/model.test.js src/domain/validation.test.js src/domain/assignmentEngine.test.js src/domain/allocationValidator.test.js src/storage/projectRepository.test.js src/services/specimenRegister.test.js src/services/specimenRecovery.test.js src/dashboard/dashboardService.test.js src/dashboard/jiraPermissions.test.js src/dashboard/resolver.test.js static/dashboard/src/presentation.test.mjs static/dashboard/src/presentation.flows.test.mjs"
+    "test": "node --test src/destructionCheck.test.js src/domain/model.test.js src/domain/validation.test.js src/domain/assignmentEngine.test.js src/domain/allocationValidator.test.js src/storage/projectRepository.test.js src/services/specimenRegister.test.js src/services/specimenRecovery.test.js src/dashboard/dashboardService.test.js src/dashboard/jiraPermissions.test.js src/dashboard/resolver.test.js static/dashboard/src/presentation.test.mjs static/dashboard/src/presentation.flows.test.mjs src/rovo/projectStatusAction.test.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
