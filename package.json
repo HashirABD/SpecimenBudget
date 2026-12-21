@@ -2,8 +2,7 @@
   "name": "specimenbudget-app",
   "version": "1.0.0",
   "private": true,
-  "description": "SpecimenBudget Forge app. Includes the SpecimenBudget Destruction Check workflow validator prototype.",
-  "main": "src/index.js",
+  "description": "SpecimenBudget Forge app for Jira. It keeps a specimen register per project, plans and validates specimen allocations with recovery options, and provides a project dashboard, a read-only Rovo agent and the Destruction Check workflow validator.",
   "scripts": {
     "build": "node scripts/build-dashboard.js",
     "test": "node --test src/destructionCheck.test.js src/domain/model.test.js src/domain/validation.test.js src/domain/assignmentEngine.test.js src/domain/allocationValidator.test.js src/storage/projectRepository.test.js src/services/specimenRegister.test.js src/services/specimenRecovery.test.js src/dashboard/dashboardService.test.js src/dashboard/jiraPermissions.test.js src/dashboard/resolver.test.js static/dashboard/src/presentation.test.mjs static/dashboard/src/presentation.flows.test.mjs src/rovo/projectStatusAction.test.js"

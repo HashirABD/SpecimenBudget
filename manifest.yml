@@ -46,8 +46,6 @@ modules:
           required: false
           description: Jira project key the user explicitly gave, such as ABC. Always pass it when given, even if another Jira project is open. Leave empty only when the user gave no key. Never guess a key.
   function:
-    - key: my-function
-      handler: index.run
     # Lambda function that runs the SpecimenBudget Destruction Check validator.
     # Jira calls it on every transition where the validator is attached.
     - key: destruction-check-fn
@@ -63,7 +61,7 @@ modules:
   jira:workflowValidator:
     - key: specimen-destruction-check
       name: SpecimenBudget Destruction Check
-      description: Blocks the transition unless every blocking linked requirement is complete and matches the specimen label on this work item.
+      description: Blocks the transition unless the work item's specimen is eligible for destructive testing in the project's live SpecimenBudget data and every blocking requirement (at least one) is complete, in the same project and has the matching specimen label.
       function: destruction-check-fn
   jira:projectPage:
     # SpecimenBudget dashboard on each Jira project. It is a Custom UI page, so it
