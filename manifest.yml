@@ -17,11 +17,29 @@ modules:
     # Jira calls it on every transition where the validator is attached.
     - key: destruction-check-fn
       handler: destructionCheck.validate
+    # Resolver for the SpecimenBudget project dashboard (src/dashboard/resolver.js).
+    # It checks the calling user's Jira project permissions on every call.
+    - key: dashboard-resolver-fn
+      handler: dashboard/resolver.handler
   jira:workflowValidator:
     - key: specimen-destruction-check
       name: SpecimenBudget Destruction Check
       description: Blocks the transition unless every blocking linked requirement is complete and matches the specimen label on this work item.
       function: destruction-check-fn
+  jira:projectPage:
+    # SpecimenBudget dashboard on each Jira project. It is a Custom UI page, so it
+    # has no `render: native` (that would mark it as UI Kit).
+    - key: specimenbudget-dashboard
+      title: SpecimenBudget
+      resource: dashboard-ui
+      resolver:
+        function: dashboard-resolver-fn
+      layout: native
+resources:
+  # Custom UI files for the dashboard. static/dashboard/build is gitignored and
+  # created by `npm run build`, so run that before every `forge deploy`.
+  - key: dashboard-ui
+    path: static/dashboard/build
 permissions:
   scopes:
     # Only read access is needed. Jira also uses this scope to include modifiedFields in the validator payload.

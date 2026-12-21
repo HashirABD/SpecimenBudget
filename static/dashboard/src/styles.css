@@ -1,0 +1,970 @@
+/*
+  SpecimenBudget dashboard styles (Forge Custom UI).
+
+  RULES THIS FILE FOLLOWS
+  - It is the only stylesheet. The Forge Content Security Policy blocks inline
+    styles, so no element ever gets a style attribute; scripts only add or
+    remove the classes defined here.
+  - No web fonts, images or other external resources: the system font stack
+    is used and every shape is drawn with CSS.
+  - Colours: navy for the header, structure and primary text; teal for primary
+    actions, focus and positive states; white and very light grey-blue
+    surfaces. Every text colour meets WCAG AA (at least 4.5:1) on the
+    background it is used on, and focus rings meet 3:1 against what surrounds
+    them. Status colours always come with text, never on their own.
+  - Layout works from 360 px phones to wide desktops without sideways page
+    scrolling. Below 720 px every table (the specimen register and the
+    allocation tables) turns into one card per row.
+  - Keyboard focus is always visible (:focus-visible), and animations stop
+    when the user asks for reduced motion.
+*/
+
+/* ---------------------------------------------------------------------------
+   Theme
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* Structure and text */
+  --sb-navy: #0b1f3a;
+  --sb-text: #0b1f3a;
+  --sb-text-muted: #4a5e78;
+  --sb-header-muted: #c4d4e8;
+
+  /* Actions and focus */
+  --sb-teal: #0f766e;
+  --sb-teal-dark: #115e59;
+  --sb-teal-light: #5eead4;
+  --sb-teal-tint: #ccfbf1;
+  --sb-focus: #0f766e;
+  --sb-focus-on-navy: #5eead4;
+
+  /* Surfaces */
+  --sb-white: #ffffff;
+  --sb-page: #f2f6fa;
+  --sb-border: #d0dae5;
+  --sb-chip-viewer-bg: #e2e9f3;
+
+  /* Status tones: text colour on its own tinted background */
+  --sb-positive-text: #0b5c55;
+  --sb-positive-bg: #e1f5f2;
+  --sb-neutral-text: #3a4f68;
+  --sb-neutral-bg: #eaeff5;
+  --sb-info-text: #1c3a63;
+  --sb-info-bg: #e3ecf8;
+  --sb-warning-text: #774100;
+  --sb-warning-bg: #fdf2dc;
+  --sb-danger-text: #9f1c1c;
+  --sb-danger-bg: #fdeaea;
+
+  /* Buttons that confirm a change the dashboard cannot undo (quarantine, reserve authorization) */
+  --sb-danger-fill: #9f1c1c;
+  --sb-danger-fill-dark: #7a1515;
+
+  /* The page behind an open dialog: navy at 60 % opacity */
+  --sb-backdrop: rgba(11, 31, 58, 0.6);
+
+  /* Disabled buttons */
+  --sb-disabled-text: #556a83;
+  --sb-disabled-bg: #e3e9f0;
+
+  --sb-radius: 8px;
+  --sb-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sb-page);
+  color: var(--sb-text);
+  font-family: var(--sb-font);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+}
+
+/* Visible keyboard focus everywhere. Mouse clicks do not show the ring. */
+:focus-visible {
+  outline: 3px solid var(--sb-focus);
+  outline-offset: 2px;
+}
+
+/* Text that only screen readers announce. */
+.sb-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Page layout
+   --------------------------------------------------------------------------- */
+
+.sb-app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.sb-main {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.sb-panel {
+  background: var(--sb-white);
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius);
+  padding: 16px;
+}
+
+/* ---------------------------------------------------------------------------
+   Header
+   --------------------------------------------------------------------------- */
+
+.sb-header {
+  background: var(--sb-navy);
+  color: var(--sb-white);
+  border-radius: var(--sb-radius);
+  padding: 16px 20px;
+}
+
+.sb-header :focus-visible {
+  outline-color: var(--sb-focus-on-navy);
+}
+
+.sb-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.sb-title {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.sb-tagline {
+  color: var(--sb-header-muted);
+  font-size: 0.8125rem;
+}
+
+.sb-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.sb-header-project {
+  color: var(--sb-header-muted);
+}
+
+.sb-header-key {
+  color: var(--sb-white);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sb-chip {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--sb-navy);
+}
+
+.sb-chip-admin {
+  background: var(--sb-teal-tint);
+}
+
+.sb-chip-viewer {
+  background: var(--sb-chip-viewer-bg);
+}
+
+/* ---------------------------------------------------------------------------
+   Banners (the aria-live region is always present; it is empty most of the time)
+   --------------------------------------------------------------------------- */
+
+.sb-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--sb-border);
+  border-left-width: 6px;
+  border-radius: var(--sb-radius);
+  color: var(--sb-text);
+}
+
+.sb-banner-message {
+  flex: 1 1 16rem;
+}
+
+.sb-banner-success {
+  background: var(--sb-positive-bg);
+  border-color: var(--sb-teal);
+}
+
+.sb-banner-info {
+  background: var(--sb-info-bg);
+  border-color: var(--sb-info-text);
+}
+
+.sb-banner-warning {
+  background: var(--sb-warning-bg);
+  border-color: var(--sb-warning-text);
+}
+
+.sb-banner-error {
+  background: var(--sb-danger-bg);
+  border-color: var(--sb-danger-text);
+}
+
+/* ---------------------------------------------------------------------------
+   Sections
+   --------------------------------------------------------------------------- */
+
+.sb-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.sb-section-title {
+  color: var(--sb-navy);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.sb-section-intro,
+.sb-version,
+.sb-empty {
+  color: var(--sb-text-muted);
+}
+
+.sb-section-intro {
+  margin-top: 4px;
+}
+
+.sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ---------------------------------------------------------------------------
+   Loading, refusal and error states
+   --------------------------------------------------------------------------- */
+
+.sb-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sb-spinner {
+  flex: none;
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--sb-border);
+  border-top-color: var(--sb-teal);
+  border-radius: 50%;
+  animation: sb-spin 0.9s linear infinite;
+}
+
+/* The small spinner inside a working button. */
+.sb-button .sb-spinner {
+  width: 1rem;
+  height: 1rem;
+  border-width: 2px;
+}
+
+@keyframes sb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sb-state {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 4px solid var(--sb-teal);
+}
+
+.sb-state-warning {
+  border-left-color: var(--sb-warning-text);
+}
+
+.sb-state-error {
+  border-left-color: var(--sb-danger-text);
+}
+
+.sb-state-info {
+  border-left-color: var(--sb-info-text);
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------------------- */
+
+.sb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 2.5rem;
+  padding: 6px 16px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.sb-button-primary {
+  background: var(--sb-teal);
+  color: var(--sb-white);
+}
+
+.sb-button-primary:hover:not(:disabled) {
+  background: var(--sb-teal-dark);
+}
+
+.sb-button-secondary {
+  background: var(--sb-white);
+  border-color: var(--sb-teal);
+  color: var(--sb-teal);
+}
+
+.sb-button-secondary:hover:not(:disabled) {
+  background: var(--sb-positive-bg);
+  border-color: var(--sb-teal-dark);
+  color: var(--sb-teal-dark);
+}
+
+/* For small actions such as "Dismiss": text on the surrounding background. */
+.sb-button-quiet {
+  min-height: 2rem;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--sb-text);
+  text-decoration: underline;
+}
+
+.sb-button-quiet:hover:not(:disabled) {
+  text-decoration-thickness: 2px;
+}
+
+/* The confirm button of a quarantine or authorization dialog. */
+.sb-button-danger {
+  background: var(--sb-danger-fill);
+  color: var(--sb-white);
+}
+
+.sb-button-danger:hover:not(:disabled) {
+  background: var(--sb-danger-fill-dark);
+}
+
+/* The "Quarantine…" button in a register row: it only opens the dialog. */
+.sb-button-danger-outline {
+  background: var(--sb-white);
+  border-color: var(--sb-danger-text);
+  color: var(--sb-danger-text);
+}
+
+.sb-button-danger-outline:hover:not(:disabled) {
+  background: var(--sb-danger-bg);
+}
+
+.sb-button:disabled {
+  background: var(--sb-disabled-bg);
+  border-color: var(--sb-disabled-bg);
+  color: var(--sb-disabled-text);
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+   Badges
+   --------------------------------------------------------------------------- */
+
+/* The radius keeps a one-line badge pill-shaped and a badge that wraps onto
+   two lines (on narrow phones) a rounded rectangle. */
+.sb-badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.sb-badge-positive {
+  background: var(--sb-positive-bg);
+  color: var(--sb-positive-text);
+}
+
+.sb-badge-neutral {
+  background: var(--sb-neutral-bg);
+  color: var(--sb-neutral-text);
+}
+
+.sb-badge-info {
+  background: var(--sb-info-bg);
+  color: var(--sb-info-text);
+}
+
+.sb-badge-warning {
+  background: var(--sb-warning-bg);
+  color: var(--sb-warning-text);
+}
+
+.sb-badge-danger {
+  background: var(--sb-danger-bg);
+  color: var(--sb-danger-text);
+}
+
+/* A status shown as plain text, for example "Not quarantined". */
+.sb-plain-status {
+  color: var(--sb-text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Summary cards
+   --------------------------------------------------------------------------- */
+
+.sb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.sb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--sb-white);
+  border: 1px solid var(--sb-border);
+  border-top: 4px solid var(--sb-teal);
+  border-radius: var(--sb-radius);
+}
+
+.sb-card-label {
+  color: var(--sb-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.sb-card-value {
+  color: var(--sb-navy);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sb-card-detail {
+  color: var(--sb-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Tables: the specimen register and the allocation tables
+   --------------------------------------------------------------------------- */
+
+.sb-table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.sb-table-caption {
+  caption-side: top;
+  padding-bottom: 8px;
+  color: var(--sb-text-muted);
+  text-align: left;
+}
+
+.sb-table th,
+.sb-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sb-border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.sb-table thead th {
+  background: var(--sb-page);
+  color: var(--sb-navy);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.sb-table tbody th {
+  color: var(--sb-navy);
+  font-weight: 700;
+}
+
+/* The per-cell column label is only needed in the narrow card layout. */
+.sb-cell-label {
+  display: none;
+}
+
+.sb-plain-list {
+  list-style: none;
+}
+
+/* Narrow screens: one card per row (specimen or assignment) instead of a wide table. */
+@media (max-width: 719.98px) {
+  .sb-table,
+  .sb-table caption,
+  .sb-table tbody,
+  .sb-table tr,
+  .sb-table th,
+  .sb-table td {
+    display: block;
+  }
+
+  /* The column headers stay available to screen readers, but are hidden on screen. */
+  .sb-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sb-table tbody tr {
+    margin-top: 12px;
+    padding: 4px 12px;
+    border: 1px solid var(--sb-border);
+    border-radius: var(--sb-radius);
+  }
+
+  .sb-table tbody th {
+    padding: 8px 0;
+    font-size: 1rem;
+  }
+
+  .sb-table td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 8px 0;
+  }
+
+  .sb-table tbody tr > :last-child {
+    border-bottom: 0;
+  }
+
+  .sb-cell-label {
+    display: block;
+    color: var(--sb-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Test groups
+   --------------------------------------------------------------------------- */
+
+.sb-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.sb-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius);
+}
+
+.sb-group-title {
+  color: var(--sb-navy);
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.sb-group-id {
+  display: block;
+  color: var(--sb-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sb-group-meta {
+  color: var(--sb-text-muted);
+}
+
+.sb-group-meta strong {
+  color: var(--sb-text);
+}
+
+.sb-subheading {
+  margin-top: 4px;
+  color: var(--sb-navy);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.sb-requirements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+}
+
+.sb-requirement-id {
+  font-weight: 700;
+}
+
+.sb-steps {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.75rem;
+}
+
+.sb-step::marker {
+  color: var(--sb-navy);
+  font-weight: 700;
+}
+
+.sb-step-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.sb-step-id {
+  font-weight: 700;
+}
+
+.sb-step-prerequisite {
+  color: var(--sb-text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Allocation and recovery sections
+   --------------------------------------------------------------------------- */
+
+/* Spaces the direct children of a block evenly. */
+.sb-flow > * + * {
+  margin-top: 8px;
+}
+
+.sb-flow {
+  margin-top: 8px;
+}
+
+.sb-subsection-title {
+  color: var(--sb-navy);
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.sb-flow > .sb-subsection-title:not(:first-child) {
+  margin-top: 20px;
+}
+
+.sb-actions-spaced {
+  margin-top: 16px;
+}
+
+/* The allocation preview, set apart from the saved allocation above it. */
+.sb-preview {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sb-border);
+}
+
+/* The one-line verdict of a preview. The text says it all; the colour only repeats it. */
+.sb-result {
+  padding: 8px 12px;
+  border-left: 4px solid var(--sb-teal);
+  border-radius: 4px;
+  background: var(--sb-positive-bg);
+  color: var(--sb-text);
+  font-weight: 700;
+}
+
+.sb-result-negative {
+  border-left-color: var(--sb-danger-text);
+  background: var(--sb-danger-bg);
+}
+
+/* Plain paragraphs. Long IDs and names wrap instead of widening the page. */
+.sb-text {
+  overflow-wrap: anywhere;
+}
+
+.sb-note {
+  color: var(--sb-text-muted);
+}
+
+/* "Nothing is authorized automatically": always visible, never only muted. */
+.sb-note-important {
+  padding: 8px 12px;
+  border-left: 4px solid var(--sb-info-text);
+  border-radius: 4px;
+  background: var(--sb-info-bg);
+  color: var(--sb-text);
+  font-weight: 700;
+}
+
+/* "Evidence from other specimens is not transferred: …" */
+.sb-evidence {
+  padding: 8px 12px;
+  border-left: 4px solid var(--sb-warning-text);
+  border-radius: 4px;
+  background: var(--sb-warning-bg);
+  color: var(--sb-text);
+  font-weight: 700;
+}
+
+/* An ID in bold with its name on the next line, in the allocation tables. */
+.sb-entity-id {
+  font-weight: 700;
+}
+
+.sb-entity-name {
+  display: block;
+  color: var(--sb-text);
+  font-weight: 400;
+}
+
+.sb-problems {
+  display: grid;
+  gap: 4px;
+  padding-left: 1.25rem;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+
+.sb-code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--sb-neutral-bg);
+  color: var(--sb-neutral-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.8125rem;
+}
+
+/* Each specimen with the conditions it fails, or each competing group. */
+.sb-conditions {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.sb-condition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius);
+  overflow-wrap: anywhere;
+}
+
+.sb-condition-specimen {
+  flex: 0 0 auto;
+  min-width: min(100%, 16rem);
+  font-weight: 700;
+}
+
+.sb-condition-list {
+  flex: 1 1 14rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.sb-why-group + .sb-why-group {
+  margin-top: 12px;
+}
+
+.sb-why-group .sb-subheading {
+  margin-bottom: 6px;
+}
+
+/* One card per recovery option. */
+.sb-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+.sb-option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--sb-border);
+  border-top: 4px solid var(--sb-teal);
+  border-radius: var(--sb-radius);
+  overflow-wrap: anywhere;
+}
+
+.sb-option-title {
+  color: var(--sb-navy);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------------------
+   Confirmation dialogs (<dialog> opened with showModal())
+   --------------------------------------------------------------------------- */
+
+.sb-dialog {
+  width: min(36rem, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 20px 24px;
+  border: 1px solid var(--sb-border);
+  border-top: 6px solid var(--sb-navy);
+  border-radius: var(--sb-radius);
+  background: var(--sb-white);
+  color: var(--sb-text);
+  overflow-y: auto;
+}
+
+.sb-dialog::backdrop {
+  background: var(--sb-backdrop);
+}
+
+.sb-dialog-title {
+  color: var(--sb-navy);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.sb-dialog-body {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.sb-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+@media (max-width: 479.98px) {
+  .sb-dialog {
+    padding: 16px;
+  }
+
+  /* On phones the two buttons share the width, Cancel first. */
+  .sb-dialog-actions .sb-button {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Wider screens
+   --------------------------------------------------------------------------- */
+
+@media (min-width: 720px) {
+  .sb-app {
+    padding: 24px;
+  }
+
+  .sb-panel {
+    padding: 20px 24px;
+  }
+
+  .sb-header {
+    padding: 18px 24px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion: stop the spinner and the button transitions.
+   The text next to every spinner still says what is happening.
+   --------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

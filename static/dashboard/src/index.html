@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+  SpecimenBudget dashboard page (Forge Custom UI).
+
+  Jira shows this page inside an iframe on the project page. Forge serves it
+  under a Content Security Policy that blocks inline scripts and inline
+  styles, so this file has neither: the styles and the script are separate
+  files. Forge also serves the app from a subpath, so both are loaded by
+  relative URL (./styles.css and ./main.js).
+
+  The elements below are the page regions that main.js fills in:
+    #sb-header   the navy header bar
+    #sb-live     the aria-live region. It stays in the page, so screen readers
+                 announce whatever changes inside it:
+      #sb-status   short status messages for screen readers only
+      #sb-banners  visible outcome banners
+    #sb-main     the dashboard content; aria-busy is true while it loads
+    #sb-dialogs  host for confirmation dialogs (Task 2.2)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpecimenBudget</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <div class="sb-app">
+    <header id="sb-header" class="sb-header">
+      <div class="sb-header-inner">
+        <div class="sb-brand">
+          <h1 class="sb-title">SpecimenBudget</h1>
+          <p class="sb-tagline">Specimen allocation dashboard</p>
+        </div>
+      </div>
+    </header>
+    <div id="sb-live" aria-live="polite">
+      <p id="sb-status" class="sb-visually-hidden"></p>
+      <div id="sb-banners" class="sb-banners"></div>
+    </div>
+    <main id="sb-main" class="sb-main" aria-busy="true">
+      <p class="sb-panel sb-loading">Loading the SpecimenBudget dashboard&hellip;</p>
+    </main>
+  </div>
+  <div id="sb-dialogs"></div>
+</body>
+</html>

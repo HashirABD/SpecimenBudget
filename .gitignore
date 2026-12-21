@@ -1,6 +1,8 @@
 node_modules/
 .idea/
 /.forge/
+# Dashboard bundle produced by `npm run build` (scripts/build-dashboard.js).
+static/dashboard/build/
 
 .env
 .env.*
